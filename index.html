@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Coffee Tracker</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Coffee">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f6efe6">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{--bg:#f6efe6;--card:#fffaf3;--ink:#2b1d14;--mute:#8a7566;--accent:#6f4128;--accent2:#c98b4f;--line:#e8dccd}
+@media(prefers-color-scheme:dark){:root{--bg:#1c130d;--card:#271a12;--ink:#f3e8da;--mute:#a38f7d;--accent:#d9a066;--accent2:#a8683a;--line:#3a2a1e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{max-width:480px;margin:0 auto}
+h1{font-size:15px;font-weight:600;color:var(--mute);margin:4px 0 0;letter-spacing:.04em;text-transform:uppercase}
+.date{font-size:26px;font-weight:700;margin:2px 0 16px}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;display:flex;justify-content:space-around;text-align:center}
+.big{font-size:64px;font-weight:800;line-height:1;color:var(--accent)}
+.big small{display:block;font-size:14px;font-weight:500;color:var(--mute);margin-top:6px}
+</style>
+<main>
+  <h1>Coffee today</h1>
+  <div class="date" id="date"></div>
+  <section class="hero">
+    <div class="big"><span id="count">0</span><small id="cupsLabel">cups</small></div>
+    <div class="big"><span id="oz">0</span><small>oz</small></div>
+  </section>
+</main>
+<style>
+.sec{margin:22px 0 8px;font-size:13px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.drink{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:18px;padding:14px 10px;font:inherit;text-align:center;cursor:pointer;min-height:84px;-webkit-tap-highlight-color:transparent}
+.drink:active{transform:scale(.97);background:var(--line)}
+.drink .e{font-size:26px;display:block}
+.drink .n{font-weight:700;font-size:20px;display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:15px;cursor:pointer}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:600}
+.lbl{font-size:13px;color:var(--mute);margin:14px 0 8px}
+.lbl:first-child{margin-top:0}
+.sizes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sizes .chip{border-radius:14px;text-align:center;padding:10px 4px}
+.sizes .chip small{display:block;font-size:12px;opacity:.75}
+.card input[type=text]{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:12px;font:inherit;margin-top:10px}
+.add{width:100%;border:0;border-radius:14px;background:var(--accent);color:var(--bg);font:inherit;font-weight:700;padding:13px;cursor:pointer;margin-top:16px}
+.add:disabled{opacity:.4}
+.undo{margin-top:12px;width:100%;border:0;background:none;color:var(--mute);font:inherit;padding:10px;cursor:pointer;text-decoration:underline}
+</style>
+<main>
+  <div class="sec">Keurig at home</div>
+  <div class="grid" id="drinks"></div>
+  <div class="sec">Coffee out</div>
+  <div class="card">
+    <div class="lbl">Drink</div>
+    <div class="chips" id="types"></div>
+    <input type="text" id="other" placeholder="Name the drink" maxlength="40" autocomplete="off" hidden>
+    <div class="lbl">Size</div>
+    <div class="sizes" id="sizes"></div>
+    <button class="add" id="addOut" disabled>Add coffee out</button>
+  </div>
+  <button class="undo" id="undo">Undo last</button>
+</main>
+<style>
+.log{list-style:none;margin:0;padding:0}
+.log li{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.log li:last-child{border:0}
+.log span{color:var(--mute)}
+.empty{color:var(--mute);font-size:14px;text-align:center;padding:6px}
+.chart{display:flex;align-items:flex-end;gap:8px;height:120px}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:12px;color:var(--mute)}
+.col i{display:block;width:100%;background:var(--accent2);border-radius:6px 6px 2px 2px;min-height:3px}
+.col.today i{background:var(--accent)}
+.col b{color:var(--ink);font-weight:600;margin-bottom:3px;font-size:12px}
+.week{text-align:center;color:var(--mute);font-size:14px;margin-top:10px}
+.note{text-align:center;color:var(--mute);font-size:13px;margin-top:16px}
+</style>
+<main>
+  <div class="sec">Today's log</div>
+  <div class="card"><ul class="log" id="log"></ul></div>
+  <div class="sec">Last 7 days (cups)</div>
+  <div class="card"><div class="chart" id="chart"></div><div class="week" id="week"></div></div>
+  <p class="note">Data is saved on this device only.</p>
+</main>
+<script>
+const KEURIG=[6,8,10,12];
+const TYPES=["Cappuccino","Americano","Black coffee","Latte","Espresso","Cold brew","Other"];
+const SIZES=[{n:"Small",oz:8},{n:"Medium",oz:12},{n:"Large",oz:16}];
+const KEY="coffee-tracker-v1";
+let st={entries:[]};
+try{const r=JSON.parse(localStorage.getItem(KEY)||"null");if(r&&Array.isArray(r.entries))st={entries:r.entries}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dayKey=d=>{d=new Date(d);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const ozOf=e=>{if(typeof e.oz==="number")return e.oz;const m=/(\d+)\s*oz/.exec(e.n||"");return m?+m[1]:0};
+let selType=null,selSize=null;
+function render(){
+  const today=dayKey(Date.now());
+  $("date").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
+  const te=st.entries.filter(e=>dayKey(e.t)===today);
+  $("count").textContent=te.length;
+  $("cupsLabel").textContent=te.length===1?"cup":"cups";
+  $("oz").textContent=te.reduce((a,e)=>a+ozOf(e),0);
+  $("log").innerHTML=te.length?te.slice().reverse().map(e=>`<li><div>${e.e||"☕"} ${esc(e.n)}</div><span>${new Date(e.t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}${ozOf(e)?" · "+ozOf(e)+" oz":""}</span></li>`).join(""):'<div class="empty">Nothing logged yet. Tap a size above.</div>';
+  const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d)}
+  const per=days.map(d=>st.entries.filter(e=>dayKey(e.t)===dayKey(d)));
+  const counts=per.map(a=>a.length);
+  const max=Math.max(4,...counts);
+  $("chart").innerHTML=days.map((d,i)=>`<div class="col${i===6?" today":""}"><b>${counts[i]||""}</b><i style="height:${counts[i]/max*84}px"></i><span style="margin-top:4px">${d.toLocaleDateString(undefined,{weekday:"narrow"})}</span></div>`).join("");
+  const wc=counts.reduce((a,b)=>a+b,0),wo=per.flat().reduce((a,e)=>a+ozOf(e),0);
+  $("week").textContent=`Past 7 days: ${wc} ${wc===1?"cup":"cups"} · ${wo} oz`;
+  $("types").innerHTML=TYPES.map(t=>`<button class="chip${selType===t?" on":""}" data-t="${t}">${t}</button>`).join("");
+  $("sizes").innerHTML=SIZES.map(s=>`<button class="chip${selSize===s.n?" on":""}" data-s="${s.n}">${s.n}<small>${s.oz} oz</small></button>`).join("");
+  $("other").hidden=selType!=="Other";
+  $("addOut").disabled=!(selType&&selSize);
+}
+$("drinks").innerHTML=KEURIG.map(o=>`<button class="drink" data-oz="${o}"><span class="e">☕</span><span class="n">${o} oz</span></button>`).join("");
+$("drinks").addEventListener("click",ev=>{const b=ev.target.closest(".drink");if(!b)return;const oz=+b.dataset.oz;st.entries.push({t:Date.now(),n:"Keurig "+oz+" oz",e:"☕",oz,src:"home"});save();render();try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}});
+$("types").addEventListener("click",ev=>{const b=ev.target.closest(".chip");if(!b)return;selType=b.dataset.t;render();if(selType==="Other")$("other").focus()});
+$("sizes").addEventListener("click",ev=>{const b=ev.target.closest(".chip");if(!b)return;selSize=b.dataset.s;render()});
+$("addOut").onclick=()=>{
+  const s=SIZES.find(x=>x.n===selSize);
+  const name=selType==="Other"?($("other").value.trim()||"Coffee"):selType;
+  st.entries.push({t:Date.now(),n:name+" ("+s.n.toLowerCase()+")",e:"🏪",oz:s.oz,src:"out"});
+  save();selType=null;selSize=null;$("other").value="";render();
+};
+$("undo").onclick=()=>{const today=dayKey(Date.now());for(let i=st.entries.length-1;i>=0;i--){if(dayKey(st.entries[i].t)===today){st.entries.splice(i,1);break}}save();render()};
+render();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
