@@ -57,7 +57,7 @@ h1{font-size:15px;font-weight:600;color:var(--mute);margin:4px 0 0;letter-spacin
 .undo{margin-top:12px;width:100%;border:0;background:none;color:var(--mute);font:inherit;padding:10px;cursor:pointer;text-decoration:underline}
 </style>
 <main>
-  <div class="sec">Keurig at home</div>
+  <div class="sec">Coffee at home</div>
   <div class="grid" id="drinks"></div>
   <div class="sec">Coffee out</div>
   <div class="card">
@@ -111,7 +111,7 @@ function render(){
   $("count").textContent=te.length;
   $("cupsLabel").textContent=te.length===1?"cup":"cups";
   $("oz").textContent=te.reduce((a,e)=>a+ozOf(e),0);
-  $("log").innerHTML=te.length?te.slice().reverse().map(e=>`<li><div>${e.e||"☕"} ${esc(e.n)}</div><span>${new Date(e.t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}${ozOf(e)?" · "+ozOf(e)+" oz":""}</span></li>`).join(""):'<div class="empty">Nothing logged yet. Tap a size above.</div>';
+  $("log").innerHTML=te.length?te.slice().reverse().map(e=>`<li><div>${e.e||"☕"} ${esc(e.src==="home"?"Coffee at home":e.n)}</div><span>${new Date(e.t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}${ozOf(e)?" · "+ozOf(e)+" oz":""}</span></li>`).join(""):'<div class="empty">Nothing logged yet. Tap a size above.</div>';
   const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d)}
   const per=days.map(d=>st.entries.filter(e=>dayKey(e.t)===dayKey(d)));
   const counts=per.map(a=>a.length);
@@ -125,7 +125,7 @@ function render(){
   $("addOut").disabled=!(selType&&selSize);
 }
 $("drinks").innerHTML=KEURIG.map(o=>`<button class="drink" data-oz="${o}"><span class="e">☕</span><span class="n">${o} oz</span></button>`).join("");
-$("drinks").addEventListener("click",ev=>{const b=ev.target.closest(".drink");if(!b)return;const oz=+b.dataset.oz;st.entries.push({t:Date.now(),n:"Keurig "+oz+" oz",e:"☕",oz,src:"home"});save();render();try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}});
+$("drinks").addEventListener("click",ev=>{const b=ev.target.closest(".drink");if(!b)return;const oz=+b.dataset.oz;st.entries.push({t:Date.now(),n:"Coffee at home",e:"☕",oz,src:"home"});save();render();try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}});
 $("types").addEventListener("click",ev=>{const b=ev.target.closest(".chip");if(!b)return;selType=b.dataset.t;render();if(selType==="Other")$("other").focus()});
 $("sizes").addEventListener("click",ev=>{const b=ev.target.closest(".chip");if(!b)return;selSize=b.dataset.s;render()});
 $("addOut").onclick=()=>{
